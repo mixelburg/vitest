@@ -23,8 +23,13 @@ export default function toHaveFocus(
 ): MatcherResult {
   const htmlElement = getElementFromUserInput(actual, toHaveFocus, this)
 
+  // `document.activeElement` points at the shadow host when the focused node
+  // lives inside a shadow root, so look at the active element of its own root.
+  const activeElement = (htmlElement.getRootNode() as Document | ShadowRoot)
+    .activeElement
+
   return {
-    pass: htmlElement.ownerDocument.activeElement === htmlElement,
+    pass: activeElement === htmlElement,
     message: () => {
       return [
         this.utils.matcherHint(
@@ -42,9 +47,7 @@ export default function toHaveFocus(
               'Expected element with focus:',
               `  ${this.utils.printExpected(htmlElement)}`,
               'Received element with focus:',
-              `  ${this.utils.printReceived(
-                htmlElement.ownerDocument.activeElement,
-              )}`,
+              `  ${this.utils.printReceived(activeElement)}`,
             ]),
       ].join('\n')
     },
